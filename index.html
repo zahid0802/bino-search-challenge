@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Bino Search Challenge – Leaderboard</title>
+  <meta name="description" content="Think you can search faster? Prove it on the Bino Search Challenge Leaderboard." />
+
+  <!-- Open Graph (nicer previews when you share) -->
+  <meta property="og:title" content="Bino Search Challenge" />
+  <meta property="og:description" content="Think you can search faster? Post your time and beat the leaderboard." />
+  <meta property="og:type" content="website" />
+  <meta property="og:url" content="https://your-deployed-domain.example/" />
+  <meta name="theme-color" content="#4dd0e1" />
+
+  <style>
+    :root{
+      --bg:#0f1221;
+      --card:#191d34;
+      --accent:#4dd0e1;
+      --accent-2:#ffd166;
+      --text:#eaf2f7;
+      --muted:#a9b3c9;
+      --danger:#ff5d5d;
+      --ok:#66e1a0;
+    }
+    *{box-sizing:border-box}
+    html,body{margin:0;padding:0;background:linear-gradient(160deg,#0b0f1e,#121633 60%,#0b0f1e);color:var(--text);font-family:Inter,system-ui,Segoe UI,Roboto,Helvetica,Arial,sans-serif}
+    a{color:var(--accent);text-decoration:none}
+    .wrap{max-width:980px;margin:0 auto;padding:24px}
+    header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px 0}
+    .brand{display:flex;align-items:center;gap:12px}
+    .logo{
+      width:44px;height:44px;display:grid;place-items:center;border-radius:10px;
+      background:radial-gradient(40% 40% at 50% 40%, #66e1a0 0%, #4dd0e1 35%, #243a73 100%);
+      box-shadow:0 10px 30px rgba(77,208,225,.25), inset 0 0 30px rgba(255,255,255,.05);
+      color:#0a0d1a;font-weight:900;letter-spacing:.5px;
+    }
+    .title h1{margin:0;font-size:22px;line-height:1.2}
+    .title p{margin:2px 0 0;color:var(--muted);font-size:13px}
+    .cta-row{display:flex;gap:10px;flex-wrap:wrap}
+    .btn{
+      border:0;border-radius:10px;padding:12px 16px;font-weight:600;cursor:pointer;
+      background:var(--accent);color:#06202a;transition:.2s transform,.2s filter;
+    }
+    .btn:hover{transform:translateY(-1px);filter:brightness(1.05)}
+    .btn.secondary{background:#2a2f51;color:var(--text);border:1px solid #313765}
+    .grid{display:grid;grid-template-columns:1.2fr .8fr;gap:18px;margin-top:16px}
+    @media (max-width:900px){.grid{grid-template-columns:1fr}}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,.04), rgba(255,255,255,.02));
+      border:1px solid rgba(255,255,255,.08);
+      border-radius:16px;padding:18px;box-shadow:0 10px 35px rgba(0,0,0,.35);
+      backdrop-filter: blur(6px);
+    }
+    .card h2{margin:4px 0 10px;font-size:18px}
+    .muted{color:var(--muted);font-size:14px}
+    .small{font-size:12px}
+    .input-row{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}
+    .label{display:block;margin:10px 0 6px;color:var(--muted);font-size:12px}
+    .input{
+      flex:1;min-width:160px;padding:12px 14px;border-radius:10px;border:1px solid #2f355f;background:#121633;color:var(--text);
+    }
+    .leaderboard{margin-top:10px}
+    .row{
+      display:grid;grid-template-columns:56px 1fr 100px;gap:10px;align-items:center;
+      padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.06);margin:8px 0;
+      background:linear-gradient(180deg, rgba(255,255,255,.03), rgba(255,255,255,.01));
+      position:relative;overflow:hidden;
+    }
+    .row::after{
+      content:"";position:absolute;inset:auto -20% 0 auto;height:2px;background:linear-gradient(90deg, transparent, rgba(77,208,225,.6), transparent);
+      opacity:0;animation:sweep 3s infinite;
+    }
+    @keyframes sweep{0%,100%{left:-30%}50%{left:120%} 0%,100%{opacity:.0} 45%{opacity:.8}}
+    .rank{
+      font-weight:900;font-size:18px;width:46px;height:36px;border-radius:10px;display:grid;place-items:center;
+      background:#232852;border:1px solid #30366d;color:#cdd7ff;
+    }
+    .rank.medal-1{background:linear-gradient(180deg,#ffe082,#ffc107);color:#4b3d00;border:0}
+    .rank.medal-2{background:linear-gradient(180deg,#e0e0e0,#bdbdbd);color:#262626;border:0}
+    .rank.medal-3{background:linear-gradient(180deg,#ffcc80,#ffb74d);color:#4b2a00;border:0}
+    .name{font-weight:700}
+    .time{font-variant-numeric:tabular-nums;text-align:right}
+    .chip{
+      display:inline-block;padding:6px 10px;border-radius:999px;border:1px dashed #3a4174;color:#cfe7ff;font-size:12px;margin-left:6px
+    }
+    .timer{display:flex;gap:10px;align-items:center;margin-top:8px}
+    .timer-display{
+      padding:10px 14px;border-radius:10px;background:#121633;border:1px solid #30366d;
+      font-variant-numeric: tabular-nums;min-width:110px;text-align:center
+    }
+    .notice{margin-top:10px;font-size:12px;color:#90a2c7}
+    .error{color:var(--danger);font-size:13px;margin-top:6px}
+    .ok{color:var(--ok);font-size:13px;margin-top:6px}
+    footer{margin:32px 0 8px;text-align:center;color:var(--muted);font-size:12px}
+    .divider{height:1px;background:linear-gradient(90deg, transparent, rgba(255,255,255,.1), transparent);margin:14px 0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="brand">
+        <div class="logo">B</div>
+        <div class="title">
+          <h1>Bino Search Challenge</h1>
+          <p>Think you can search faster? Prove it. Share and compete.</p>
+        </div>
+      </div>
+      <div class="cta-row">
+        <a id="tryBinoBtn" class="btn" href="#" target="_blank" rel="noopener">Try Bino on WhatsApp</a>
+        <button id="shareBtn" class="btn secondary" type="button">Share challenge</button>
+      </div>
+    </header>
+
+    <div class="grid">
+      <!-- Left: Leaderboard & submit -->
+      <section class="card" aria-labelledby="leaderboardTitle">
+        <h2 id="leaderboardTitle">Leaderboard <span class="chip" id="countChip">0 entries</span></h2>
+        <div class="leaderboard" id="board" role="table" aria-label="Leaderboard table"></div>
+
+        <div class="divider"></div>
+
+        <h2>Post your score</h2>
+        <p class="muted">Enter your name and your best search time (lower is better).</p>
+
+        <label for="nameInput" class="label">Name</label>
+        <div class="input-row">
+          <input id="nameInput" class="input" placeholder="Your name" maxlength="24" autocomplete="name" />
+        </div>
+
+        <label for="timeInput" class="label">Best time (seconds)</label>
+        <div class="input-row">
+          <input id="timeInput" class="input" type="number" step="0.01" min="0.1" max="600" placeholder="e.g., 1.85" />
+          <button id="submitBtn" class="btn" type="button">Submit</button>
+        </div>
+
+        <div id="formMsg" role="status" aria-live="polite"></div>
+        <p class="notice small">Tip: Keep it fair—submit your real best time. Obvious spam gets filtered.</p>
+      </section>
+
+      <!-- Right: Timer mini-game -->
+      <aside class="card" aria-labelledby="timerTitle">
+        <h2 id="timerTitle">Quick Timer Game</h2>
+        <p class="muted">Click start and try to stop at <b>3.00s</b> exactly. Post your best result!</p>
+        <div class="timer">
+          <div class="timer-display" id="timerDisplay" aria-live="off">0.00s</div>
+          <button id="timerBtn" class="btn" type="button">Start</button>
+        </div>
+        <div class="input-row" style="margin-top:12px">
+          <button id="postTimerBtn" class="btn secondary small" type="button">Use last time in form</button>
+        </div>
+        <p class="notice small">This is just for fun; the leaderboard accepts any valid time you enter.</p>
+      </aside>
+    </div>
+
+    <footer>
+      Built by Zahid for the Bino internship challenge • <span id="footerYear"></span>
+    </footer>
+  </div>
+
+  <!-- Firebase (compat for speed) -->
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-database-compat.js"></script>
+
+  <script>
+    // -----------------------------
+    //  Config — REPLACE placeholders if using Firebase
+    // -----------------------------
+    const BINO_WHATSAPP_LINK = "https://api.whatsapp.com/send/?phone=919800081110&text=Hello%21-https%3A%2F%2Fbino.bot%2F&type=phone_number&app_absent=0";
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT_ID.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT_ID-default-rtdb.asia-southeast1.firebasedatabase.app",
+      projectId: "YOUR_PROJECT_ID",
+      storageBucket: "YOUR_PROJECT_ID.appspot.com",
+      messagingSenderId: "YOUR_SENDER_ID",
+      appId: "YOUR_APP_ID"
+    };
+
+    // -----------------------------
+    //  Init with auto local fallback
+    // -----------------------------
+    let app, db, useLocalFallback = false;
+
+    // If placeholders are still present, force local fallback
+    const isPlaceholderConfig = !firebaseConfig ||
+      /YOUR_API_KEY|YOUR_PROJECT_ID|YOUR_SENDER_ID|YOUR_APP_ID/.test(JSON.stringify(firebaseConfig));
+
+    if (!isPlaceholderConfig) {
+      try {
+        app = firebase.initializeApp(firebaseConfig);
+        db = firebase.database();
+      } catch (e) {
+        console.warn("Firebase init failed, using local fallback.", e);
+        useLocalFallback = true;
+      }
+    } else {
+      useLocalFallback = true;
+    }
+
+    // -----------------------------
+    //  DOM refs
+    // -----------------------------
+    const boardEl = document.getElementById('board');
+    const countChip = document.getElementById('countChip');
+    const nameInput = document.getElementById('nameInput');
+    const timeInput = document.getElementById('timeInput');
+    const submitBtn = document.getElementById('submitBtn');
+    const formMsg = document.getElementById('formMsg');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerBtn = document.getElementById('timerBtn');
+    const postTimerBtn = document.getElementById('postTimerBtn');
+    const tryBinoBtn = document.getElementById('tryBinoBtn');
+    const shareBtn = document.getElementById('shareBtn');
+    const footerYear = document.getElementById('footerYear');
+
+    footerYear.textContent = new Date().getFullYear();
+    tryBinoBtn.href = BINO_WHATSAPP_LINK || "#";
+
+    // -----------------------------
+    //  Helpers
+    // -----------------------------
+    const sanitizeName = (s) => s.replace(/[^a-zA-Z0-9 _.-]/g, '').trim().slice(0, 24);
+    const clamp = (n, min, max) => Math.max(min, Math.min(max, n));
+
+    function renderBoard(list){
+      boardEl.innerHTML = '';
+      const top = list.slice(0, 5); // show TOP 5
+      countChip.textContent = `${list.length} ${list.length===1 ? 'entry':'entries'}`;
+
+      if(top.length === 0){
+        boardEl.innerHTML = `<p class="muted">No scores yet. Be the first!</p>`;
+        return;
+      }
+
+      top.forEach((item, idx) => {
+        const row = document.createElement('div');
+        row.className = 'row';
+        row.setAttribute('role','row');
+
+        const rank = document.createElement('div');
+        rank.className = 'rank';
+        rank.textContent = idx + 1;
+        if(idx === 0) rank.classList.add('medal-1');
+        if(idx === 1) rank.classList.add('medal-2');
+        if(idx === 2) rank.classList.add('medal-3');
+
+        const name = document.createElement('div');
+        name.className = 'name';
+        name.textContent = item.name;
+
+        const time = document.createElement('div');
+        time.className = 'time';
+        time.textContent = `${item.time.toFixed(2)}s`;
+
+        row.appendChild(rank);
+        row.appendChild(name);
+        row.appendChild(time);
+        boardEl.appendChild(row);
+      });
+    }
+
+    function showMsg(text, ok=false){
+      formMsg.className = ok ? 'ok' : 'error';
+      formMsg.textContent = text;
+      clearTimeout(showMsg._t);
+      showMsg._t = setTimeout(()=>{ formMsg.textContent = ''; }, 3500);
+    }
+
+    // -----------------------------
+    //  Data layer
+    // -----------------------------
+    const LOCAL_KEY = 'bino_leaderboard_local';
+
+    async function fetchScores(){
+      if(useLocalFallback){
+        const raw = localStorage.getItem(LOCAL_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        arr.sort((a,b)=>a.time - b.time);
+        renderBoard(arr);
+        return;
+      }
+
+      const snap = await db.ref('scores').orderByChild('time').limitToFirst(50).get();
+      const out = [];
+      snap.forEach(child=>{
+        const val = child.val();
+        if(typeof val?.time === 'number' && typeof val?.name === 'string'){
+          out.push({ name: val.name, time: val.time, createdAt: val.createdAt || 0 });
+        }
+      });
+      out.sort((a,b)=>a.time - b.time);
+      renderBoard(out);
+    }
+
+    // Live updates for realtime DB
+    function liveScores(){
+      if(useLocalFallback){
+        fetchScores(); // fallback: one-time render
+        return;
+      }
+      db.ref('scores').orderByChild('time').limitToFirst(50).on('value', snap=>{
+        const out = [];
+        snap.forEach(child=>{
+          const v = child.val();
+          if(typeof v?.time === 'number' && typeof v?.name === 'string'){
+            out.push({ name: v.name, time: v.time, createdAt: v.createdAt || 0 });
+          }
+        });
+        out.sort((a,b)=>a.time - b.time);
+        renderBoard(out);
+      });
+    }
+
+    // Submit with double-submit guard and timeout safety
+    let submitting = false;
+
+    function pushWithTimeout(ref, data, ms=8000){
+      return new Promise((resolve, reject)=>{
+        let done = false;
+        const t = setTimeout(()=>{
+          if(done) return;
+          done = true;
+          reject(new Error('timeout'));
+        }, ms);
+        ref.push(data).then((res)=>{
+          if(done) return;
+          done = true;
+          clearTimeout(t);
+          resolve(res);
+        }).catch((e)=>{
+          if(done) return;
+          done = true;
+          clearTimeout(t);
+          reject(e);
+        });
+      });
+    }
+
+    async function submitScore(name, time){
+      if(submitting) return;
+      submitting = true;
+      submitBtn.disabled = true;
+      const prevLabel = submitBtn.textContent;
+      submitBtn.textContent = "Submitting...";
+
+      // client-side guardrails
+      name = sanitizeName(name);
+      time = Number(time);
+      if(!name || !isFinite(time)){
+        showMsg("Please enter a valid name and time.");
+        submitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+        return;
+      }
+      time = clamp(time, 0.1, 600);
+
+      if(useLocalFallback){
+        const raw = localStorage.getItem(LOCAL_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        arr.push({ name, time, createdAt: Date.now() });
+        localStorage.setItem(LOCAL_KEY, JSON.stringify(arr));
+        await fetchScores();
+        showMsg("Score submitted (local only).", true);
+        submitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+        return;
+      }
+
+      try{
+        await pushWithTimeout(db.ref('scores'), {
+          name,
+          time,
+          createdAt: firebase.database.ServerValue.TIMESTAMP
+        }, 8000);
+        showMsg("Score submitted!", true);
+      }catch(e){
+        console.error("Submit failed:", e);
+        showMsg(e && e.message === 'timeout' ? "Network slow—please try again." : "Submission failed. Please try again.");
+      }finally{
+        submitting = false;
+        submitBtn.disabled = false;
+        submitBtn.textContent = prevLabel;
+      }
+    }
+
+    // Initial load
+    liveScores();
+
+    // -----------------------------
+    //  Form events
+    // -----------------------------
+    submitBtn.addEventListener('click', ()=> submitScore(nameInput.value, timeInput.value));
+    timeInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') submitScore(nameInput.value, timeInput.value); });
+    nameInput.addEventListener('keydown', (e)=>{ if(e.key === 'Enter') submitScore(nameInput.value, timeInput.value); });
+
+    // -----------------------------
+    //  Timer mini-game
+    // -----------------------------
+    let timerId = null, startTs = 0;
+    const formatTime = (ms)=> (ms/1000).toFixed(2) + 's';
+
+    timerBtn.addEventListener('click', ()=>{
+      if(!timerId){
+        startTs = performance.now();
+        timerBtn.textContent = 'Stop';
+        timerId = setInterval(()=>{
+          const ms = performance.now() - startTs;
+          timerDisplay.textContent = formatTime(ms);
+        }, 16);
+      }else{
+        clearInterval(timerId); timerId = null;
+        timerBtn.textContent = 'Start';
+      }
+    });
+
+    postTimerBtn.addEventListener('click', ()=>{
+      const val = parseFloat(timerDisplay.textContent.replace('s',''));
+      if(isFinite(val)) {
+        timeInput.value = val.toFixed(2);
+        showMsg("Last timer value copied to the form.", true);
+      }
+    });
+
+    // -----------------------------
+    //  Share (WhatsApp)
+    // -----------------------------
+    shareBtn.addEventListener('click', ()=>{
+      const url = location.href;
+      const msg = `🏁 Bino Search Challenge: Think you’re faster? Post your time and beat the leaderboard!\n${url}\n\nTry Bino on WhatsApp: https://api.whatsapp.com/send/?phone=919800081110&text=Hello%21-https%3A%2F%2Fbino.bot%2F&type=phone_number&app_absent=0`;
+      const waUrl = `https://wa.me/?text=${encodeURIComponent(msg)}`;
+      window.open(waUrl, '_blank', 'noopener');
+    });
+  </script>
+</body>
+</html>
